@@ -207,7 +207,7 @@ app_navbar <- navset_bar(
           full_screen = TRUE,
           card_body(
             tags$iframe(
-              src = "https://nsnt.maps.arcgis.com/apps/instant/basic/index.html?appid=36ea149a7296409583d023812ac482d1",
+              src = "https://nsnt.maps.arcgis.com/apps/instant/basic/index.html?appid=0a76af6cb48c4c20acde19ccf286deed",
               style = "width:100%; height:80vh; border:0;"
             )
           )
