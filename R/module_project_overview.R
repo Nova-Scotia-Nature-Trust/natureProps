@@ -1597,7 +1597,7 @@ module_project_overview_server <- function(id, db_con, db_updated = NULL) {
         return()
       }
 
-      req(input$team_lead, input$action_item_description)
+      req(input$team_lead, input$due_date, input$action_item_description)
 
       property_id <- dbGetQuery(
         db_con,
@@ -1612,11 +1612,7 @@ module_project_overview_server <- function(id, db_con, db_updated = NULL) {
         property_id = property_id,
         team_lead_id = as.integer(input$team_lead),
         action_item_description = input$action_item_description,
-        due_date = if_else(
-          is.null(input$due_date),
-          NA_character_,
-          as.character(input$due_date)
-        )
+        due_date = as.character(input$due_date)
       )
 
       append_db_data(
