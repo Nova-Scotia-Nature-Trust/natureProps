@@ -161,7 +161,7 @@ module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
       ) |>
         summarise(
           n_props = n_distinct(property_id),
-          total_acres = sum(acres),
+          total_acres = sum(acres, na.rm = TRUE),
           .groups = "property_id"
         )
 
@@ -184,7 +184,7 @@ module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
       ) |>
         summarise(
           n_props = n_distinct(property_id),
-          total_acres = sum(acres),
+          total_acres = sum(acres, na.rm = TRUE),
           .groups = "property_id"
         )
 
@@ -200,7 +200,7 @@ module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
       )) |>
         summarise(
           n_props = n_distinct(property_id),
-          total_acres = sum(acres),
+          total_acres = sum(acres, na.rm = TRUE),
           .groups = "property_id"
         )
 
@@ -216,7 +216,7 @@ module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
       )) |>
         summarise(
           n_props = n_distinct(property_id),
-          total_acres = sum(acres),
+          total_acres = sum(acres, na.rm = TRUE),
           .groups = "property_id"
         )
 
@@ -227,7 +227,7 @@ module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
       afo <- calc_acreage("AF Owned") |>
         summarise(
           n_props = n_distinct(property_id),
-          total_acres = sum(acres),
+          total_acres = sum(acres, na.rm = TRUE),
           .groups = "property_id"
         )
 
@@ -241,7 +241,7 @@ module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
       )) |>
         summarise(
           n_props = n_distinct(property_id),
-          total_acres = sum(acres),
+          total_acres = sum(acres, na.rm = TRUE),
           .groups = "property_id"
         )
       acerage_vals$ttc <- ttc$total_acres
