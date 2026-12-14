@@ -149,7 +149,7 @@ module_securement_action_items_server <- function(
       req(input$property)
       property_list() |>
         filter(id == input$property) |>
-        pull(property_name_public)
+        pull(property_name)
     })
 
     ## Reactive :: Action Item Types ----

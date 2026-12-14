@@ -188,8 +188,7 @@ module_data_viewer_server <- function(
       ),
       action_items_view = list(
         fetch = function(db_con) {
-          dbGetQuery(db_con, "SELECT * FROM view_securement_action_items;") |>
-            select(-"Property Name")
+          dbGetQuery(db_con, "SELECT * FROM view_securement_action_items;")
         },
         order_col = 0,
         order_dir = "asc",
@@ -198,9 +197,14 @@ module_data_viewer_server <- function(
       action_items_view_wide = list(
         fetch = function(db_con) {
           dbGetQuery(db_con, "SELECT * FROM view_securement_action_items;") |>
-            select("Property Name Public", "Action Item", "Status") |>
+            select(
+              "Property Name",
+              "Property Name Public",
+              "Action Item",
+              "Status"
+            ) |>
             pivot_wider(
-              id_cols = "Property Name Public",
+              id_cols = c("Property Name", "Property Name Public"),
               names_from = "Action Item",
               values_from = "Status"
             )
@@ -329,8 +333,12 @@ module_data_viewer_server <- function(
       order <- list(list(cfg$order_col, cfg$order_dir))
 
       # Apply property filter (securement / action items)
-      if (!is.null(prop_filter) && !is.null(prop_filter())) {
-        data <- data |> filter(`Property Name Public` == prop_filter())
+      if (
+        !is.null(prop_filter) &&
+          !is.null(prop_filter()) &&
+          "Property Name" %in% names(data)
+      ) {
+        data <- data |> filter(`Property Name` == prop_filter())
       }
 
       # Apply PID filter (outreach views)
