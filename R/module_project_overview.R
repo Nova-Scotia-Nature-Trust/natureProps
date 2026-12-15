@@ -243,6 +243,11 @@ module_project_overview_ui <- function(id) {
                       height = "150px",
                       resize = "vertical"
                     ),
+                    checkboxInput(
+                      ns("action_complete"),
+                      "Action Complete",
+                      value = FALSE
+                    ),
                     actionButton(
                       inputId = ns("log_action"),
                       label = "Log Action Item",
@@ -545,10 +550,6 @@ module_project_overview_server <- function(id, db_con, db_updated = NULL) {
 
     ## Observer :: Update team lead input ----
     observe({
-      if (!is.null(db_updated)) {
-        db_updated()
-      }
-
       updateSelectizeInput(
         session,
         "team_lead",
@@ -1612,7 +1613,13 @@ module_project_overview_server <- function(id, db_con, db_updated = NULL) {
         property_id = property_id,
         team_lead_id = as.integer(input$team_lead),
         action_item_description = input$action_item_description,
-        due_date = as.character(input$due_date)
+        due_date = as.character(input$due_date),
+        action_complete = isTRUE(input$action_complete),
+        date_completed = if (isTRUE(input$action_complete)) {
+          as.character(Sys.Date())
+        } else {
+          NA_character_
+        }
       )
 
       append_db_data(
@@ -1650,6 +1657,7 @@ module_project_overview_server <- function(id, db_con, db_updated = NULL) {
 
       updateTextAreaInput(session, "action_item_description", value = "")
       updateDateInput(session, "due_date", value = NA)
+      updateCheckboxInput(session, "action_complete", value = FALSE)
     })
 
     ## Event :: Submit Feasibility Ranking ----
