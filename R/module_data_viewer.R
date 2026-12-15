@@ -225,7 +225,11 @@ module_data_viewer_server <- function(
         },
         order_col = 0,
         order_dir = "asc",
-        currency_cols = c("Fair Market Value (CAD)", "FMV/acre")
+        currency_cols = c(
+          "Fair Market Value (CAD)",
+          "FMV/acre",
+          "Invoice Amount Paid (CAD)"
+        )
       ),
       property_sizes = list(
         fetch = function(db_con) {
