@@ -9,6 +9,7 @@ SELECT
     s.amount_quote AS "Quoted Amount",
     s.amount_paid AS "Amount Paid",
     s.paid_date AS "Invoice Paid Date",
+    s.survey_files_received_date AS "Date Survey Files Received",
     s.survey_notes AS "Survey Notes"
 FROM surveys s
 LEFT JOIN properties p
