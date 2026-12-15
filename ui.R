@@ -208,13 +208,26 @@ app_navbar <- navset_bar(
         module_secured_properties_mapbox_ui("secured_properties_map")
       ),
       nav_panel(
-        title = "ArcGIS Online Map",
+        title = "Ecological Features",
         card(
           full_screen = TRUE,
           card_body(
             tags$iframe(
               src = "https://nsnt.maps.arcgis.com/apps/instant/basic/index.html?appid=0a76af6cb48c4c20acde19ccf286deed",
               style = "width:100%; height:80vh; border:0;"
+            )
+          )
+        )
+      ),
+      nav_panel(
+        title = "Developments and Environmental Assessments",
+        card(
+          full_screen = TRUE,
+          card_body(
+            tags$iframe(
+              src = "https://arcg.is/1ajP4u1",
+              style = "width:100%; height:80vh; border:0;",
+              allowfullscreen = NA
             )
           )
         )
