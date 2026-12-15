@@ -12,10 +12,16 @@ app_navbar <- navset_bar(
     title = NULL,
     accordion(
       open = FALSE,
+      multiple = FALSE,
       accordion_panel(
         title = "Property Online Access",
         icon = bs_icon("link-45deg"),
         module_pol_viewer_ui("pol_webpage")
+      ),
+      accordion_panel(
+        title = "Utilities",
+        icon = bs_icon("tools"),
+        module_utilities_ui("utilities")
       ),
       accordion_panel(
         title = "Admin",
