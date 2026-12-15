@@ -280,7 +280,7 @@ module_active_projects_review_server <- function(
     action_item_types <- reactive({
       dbGetQuery(
         db_con,
-        "SELECT id, type_value FROM action_item_type ORDER BY id;"
+        "SELECT id, type_value FROM action_item_type ORDER BY display_order;"
       )
     })
 

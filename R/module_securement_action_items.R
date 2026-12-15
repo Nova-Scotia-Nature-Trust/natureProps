@@ -156,7 +156,7 @@ module_securement_action_items_server <- function(
     action_item_type <- reactive({
       dbGetQuery(
         db_con,
-        "SELECT id, type_value FROM action_item_type ORDER BY id;"
+        "SELECT id, type_value FROM action_item_type ORDER BY display_order;"
       )
     })
 

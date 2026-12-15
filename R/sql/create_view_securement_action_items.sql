@@ -32,6 +32,7 @@ GROUP BY
     pr.property_name_public,
     ait.id,
     ait.type_value,
+    ait.display_order,
     sai.action_due_date,
     tl.team_value,
     ais.status_value,
@@ -39,4 +40,4 @@ GROUP BY
     sai.action_item_notes
 ORDER BY
     pr.property_name_public,
-    ait.id;
+    ait.display_order;
