@@ -37,7 +37,7 @@ app_navbar <- navset_bar(
       height = "100%",
       nav_panel(
         title = "Overview",
-        module_prop_stats_UI("prop_stats")
+        module_home_page_stats_UI("prop_stats")
       ),
       nav_panel(
         title = "Team Lead Actions",

@@ -1,5 +1,5 @@
 # UI ----
-module_prop_stats_UI <- function(id) {
+module_home_page_stats_UI <- function(id) {
   ns <- NS(id)
 
   tagList(
@@ -83,7 +83,9 @@ module_prop_stats_UI <- function(id) {
             uiOutput(ns("tclo")),
             uiOutput(ns("afo")),
             uiOutput(ns("ttc")),
-            uiOutput(ns("ecogifts"))
+            uiOutput(ns("ecogifts")),
+            uiOutput(ns("acres_fiscal")),
+            uiOutput(ns("names_fiscal"))
           )
         )
       ),
@@ -99,7 +101,12 @@ module_prop_stats_UI <- function(id) {
 }
 
 # Server ----
-module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
+module_home_page_stats_server <- function(
+  id,
+  db_con,
+  gis_con,
+  db_updated = NULL
+) {
   moduleServer(id, function(input, output, session) {
     acerage_vals <- reactiveValues()
     nprop_vals <- reactiveValues()
@@ -113,6 +120,7 @@ module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
               pr.property_name,
               pr.property_name_public,
               pr.internal_record_id,
+              pr.date_closed,
               pa.size_confirmed_acres,
               pi.area_ha * 2.471 AS pol_acres,
               COALESCE(pa.size_confirmed_acres, pi.area_ha * 2.471) AS acres
@@ -246,6 +254,44 @@ module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
         )
       acerage_vals$ttc <- ttc$total_acres
       nprop_vals$ttc <- ttc$n_props
+
+      ## Secured in the current fiscal year (April 1 start)
+      fiscal_start <- floor_date(Sys.Date() %m-% months(3), "year") %m+%
+        months(3)
+
+      tcl_fiscal <- calc_acreage(
+        c(
+          "AF Owned",
+          "Easement",
+          "Easement - Assigned AF Easement",
+          "Easement - Held by AF",
+          "NSNT Owned",
+          "NSNT Owned - Transferred AF Donation",
+          "NSNT Owned & NSNT Easement",
+          "NSNT Owned & NSNT Easement - Assigned AF Easement",
+          "Transfer to Crown - No Easement",
+          "Transfer to Crown - NSNT Easement",
+          "Transfer to Crown - NSNT Stewardship"
+        )
+      ) |>
+        filter(date_closed >= fiscal_start)
+
+      names_fiscal <- tcl_fiscal |>
+        distinct(property_id, property_name_public) |>
+        pull(property_name_public) |>
+        na.omit() |>
+        sort()
+
+      nprop_vals$names_fiscal <- names_fiscal
+
+      tcl_fiscal <- tcl_fiscal |>
+        summarise(
+          n_props = n_distinct(property_id),
+          total_acres = sum(acres, na.rm = TRUE)
+        )
+
+      acerage_vals$tcl_fiscal <- tcl_fiscal$total_acres
+      nprop_vals$tcl_fiscal <- tcl_fiscal$n_props
 
       # End
     })
@@ -388,6 +434,33 @@ module_prop_stats_server <- function(id, db_con, gis_con, db_updated = NULL) {
         theme = "success",
         unit = NULL,
         custom_color = NULL
+      )
+    })
+
+    output$acres_fiscal <- renderUI({
+      indicator_card(
+        title = "Secured This Fiscal",
+        acreage_value = round(acerage_vals$tcl_fiscal, 0),
+        n_prop = nprop_vals$tcl_fiscal,
+        icon = "calendar-range",
+        theme = "success",
+        unit = "acres"
+      )
+    })
+
+    output$names_fiscal <- renderUI({
+      div(
+        class = "indicator-card success",
+        style = "grid-column: 1 / -1; align-items: flex-start;",
+        div(class = "indicator-icon", bs_icon("list-check")),
+        div(
+          p(class = "indicator-title", "Properties Secured This Fiscal"),
+          tags$ul(
+            class = "mb-0 ps-3",
+            style = "max-height: 200px; overflow-y: auto;",
+            lapply(nprop_vals$names_fiscal, tags$li)
+          )
+        )
       )
     })
 
