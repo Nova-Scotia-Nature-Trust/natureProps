@@ -279,6 +279,7 @@ module_edit_appraisals_server <- function(id, db_con, db_updated = NULL) {
           a.appraisal_notes,
           a.authoritative,
           a.paid_date,
+          a.amount_paid,
           pr.property_name
         FROM appraisals a
         JOIN properties pr ON a.property_id = pr.id
@@ -295,6 +296,7 @@ module_edit_appraisals_server <- function(id, db_con, db_updated = NULL) {
           a.appraisal_notes,
           a.authoritative,
           a.paid_date,
+          a.amount_paid,
           pr.property_name",
         .con = db_con
       )
@@ -371,6 +373,12 @@ module_edit_appraisals_server <- function(id, db_con, db_updated = NULL) {
         NA
       }
 
+      amount_paid_val <- if (isTruthy(record$amount_paid)) {
+        record$amount_paid
+      } else {
+        NULL
+      }
+
       # Default TRUE for new records; use stored value when editing
       authoritative_val <- if (!is.null(record$authoritative)) {
         isTRUE(record$authoritative)
@@ -412,6 +420,16 @@ module_edit_appraisals_server <- function(id, db_con, db_updated = NULL) {
             label = "Invoice Paid Date",
             value = paid_date_val,
             format = "yyyy-mm-dd"
+          )
+        ),
+        layout_columns(
+          col_widths = c(6, 6),
+          autonumericInput(
+            inputId = ns("edit_amount_paid"),
+            label = "Invoice Amount Paid",
+            value = amount_paid_val,
+            currencySymbol = "$",
+            align = "left"
           )
         ),
         textAreaInput(
@@ -485,6 +503,10 @@ module_edit_appraisals_server <- function(id, db_con, db_updated = NULL) {
         paid_date = valid_or_na(
           as.Date(input$edit_paid_date),
           NA_Date_
+        ),
+        amount_paid = valid_or_na(
+          as.numeric(input$edit_amount_paid),
+          NA_real_
         ),
         authoritative = isTRUE(input$edit_authoritative)
       )
@@ -563,6 +585,10 @@ module_edit_appraisals_server <- function(id, db_con, db_updated = NULL) {
           as.Date(input$edit_paid_date),
           NA_Date_
         ),
+        amount_paid = valid_or_na(
+          as.numeric(input$edit_amount_paid),
+          NA_real_
+        ),
         authoritative = isTRUE(input$edit_authoritative)
       )
 
@@ -633,6 +659,7 @@ module_edit_appraisals_server <- function(id, db_con, db_updated = NULL) {
       )
       updateTextInput(session, "edit_appraiser_name", value = "")
       updateAutonumericInput(session, "edit_fmv", value = NULL)
+      updateAutonumericInput(session, "edit_amount_paid", value = NULL)
       updateTextAreaInput(session, "edit_appraisal_notes", value = "")
       updateCheckboxInput(session, "edit_authoritative", value = TRUE)
     })

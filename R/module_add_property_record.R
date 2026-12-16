@@ -719,7 +719,7 @@ module_add_property_record_server <- function(id, db_con, prd_con, db_updated) {
     ## Event :: Add new PID to existing property ----
     observeEvent(input$add_pid_submit, {
       req(input$add_pid_pid)
-      iv_add_pid$is_valid()
+      req(iv_add_pid$is_valid())
 
       # Check if any PIDs already exist in the database
       existing_pids <- dbReadTable(db_con, "parcels") |>
@@ -973,7 +973,11 @@ module_add_property_record_server <- function(id, db_con, prd_con, db_updated) {
 
       updateTextInput(session, "move_to_new_phase_description", value = "")
 
-      updateTextAreaInput(session, "move_to_new_property_description", value = "")
+      updateTextAreaInput(
+        session,
+        "move_to_new_property_description",
+        value = ""
+      )
     })
 
     ## Event :: Move Exisiting PID to Existing Property ----
@@ -1233,7 +1237,11 @@ module_add_property_record_server <- function(id, db_con, prd_con, db_updated) {
 
       updateTextInput(session, "move_to_new_phase_description", value = "")
 
-      updateTextAreaInput(session, "move_to_new_property_description", value = "")
+      updateTextAreaInput(
+        session,
+        "move_to_new_property_description",
+        value = ""
+      )
     })
 
     ## Event :: Clear Move PID to Existing Property Inputs ----

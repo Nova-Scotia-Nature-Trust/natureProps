@@ -431,7 +431,15 @@ module_securement_queries_server <- function(
           scrollX = TRUE,
           scrollY = "400px",
           fixedHeader = TRUE,
-          stateSave = FALSE
+          stateSave = FALSE,
+          autoWidth = TRUE, # Need this to be set when using custom col widths
+          columnDefs = list(
+            list(
+              width = "400px",
+              targets = which(names(data_for_display) == "Securement Status") -
+                1
+            )
+          )
         ),
         filter = list(
           position = "top",

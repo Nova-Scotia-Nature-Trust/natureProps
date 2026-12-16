@@ -48,8 +48,8 @@ module_properties_mapbox_ui <- function(id) {
           selectizeInput(
             ns("sec_prob_filter"),
             label = "Securement Probability",
-            choices = c("Confirmed", "Expected", "Potential"),
-            selected = c("Confirmed", "Expected", "Potential"),
+            choices = c("Secured", "Confirmed", "Expected", "Potential"),
+            selected = c("Secured", "Confirmed", "Expected", "Potential"),
             multiple = TRUE,
             options = list(plugins = list("remove_button"))
           ),
@@ -403,10 +403,31 @@ module_property_mapbox_server <- function(
           anticipated_closing_year > prior_fiscal
         )
 
+      # Secured properties closed in the current fiscal year or later
+      secured_data <- dbGetQuery(
+        db_con,
+        "SELECT
+          pa.pid,
+          pr.property_name,
+          pr.date_closed_fiscal AS anticipated_closing_year,
+          'Secured' AS probability_value
+        FROM properties pr
+        JOIN phase ph
+          ON pr.phase_id = ph.id
+        JOIN parcels pa
+          ON pa.property_id = pr.id
+        WHERE ph.phase_value = 'Secured'
+          AND pr.date_closed_fiscal > $1;",
+        params = list(prior_fiscal)
+      )
+
+      prop_data <- bind_rows(prop_data, secured_data)
+
       req(nrow(prop_data) > 0)
 
       pids <- prop_data |>
-        pull(pid)
+        pull(pid) |>
+        unique()
 
       pid_query <- glue_sql(
         "SELECT pid, geom
@@ -422,7 +443,8 @@ module_property_mapbox_server <- function(
       ) |>
         left_join(
           prop_data,
-          by = "pid"
+          by = "pid",
+          relationship = "many-to-many"
         )
 
       # Union parcel geometries per property,
@@ -615,11 +637,13 @@ module_property_mapbox_server <- function(
           circle_color = match_expr(
             column = "probability_value",
             values = c(
+              "Secured",
               "Confirmed",
               "Expected",
               "Potential"
             ),
             stops = c(
+              "#6A1B9A",
               "#2E7D32",
               "#1976D2",
               "#d36912ff"
@@ -724,11 +748,13 @@ module_property_mapbox_server <- function(
           add = TRUE,
           legend_title = "Securement Probability",
           values = c(
+            "Secured",
             "Confirmed",
             "Expected",
             "Potential"
           ),
           colors = c(
+            "#6A1B9A",
             "#2E7D32",
             "#1976D2",
             "#d36912ff"
@@ -885,11 +911,13 @@ module_property_mapbox_server <- function(
           add = TRUE,
           legend_title = "Securement Probability",
           values = c(
+            "Secured",
             "Confirmed",
             "Expected",
             "Potential"
           ),
           colors = c(
+            "#6A1B9A",
             "#2E7D32",
             "#1976D2",
             "#d36912ff"
@@ -1112,11 +1140,13 @@ module_property_mapbox_server <- function(
           add = TRUE,
           legend_title = "Securement Probability",
           values = c(
+            "Secured",
             "Confirmed",
             "Expected",
             "Potential"
           ),
           colors = c(
+            "#6A1B9A",
             "#2E7D32",
             "#1976D2",
             "#d36912ff"

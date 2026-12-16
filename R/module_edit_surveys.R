@@ -273,6 +273,7 @@ module_edit_surveys_server <- function(id, db_con, db_updated = NULL) {
           sv.amount_quote,
           sv.amount_paid,
           sv.paid_date,
+          sv.survey_files_received_date,
           sv.survey_notes,
           p.property_name
         FROM surveys sv
@@ -311,6 +312,13 @@ module_edit_surveys_server <- function(id, db_con, db_updated = NULL) {
       }
       paid_date_val <- if (isTruthy(record$paid_date)) {
         as.Date(record$paid_date)
+      } else {
+        NA
+      }
+      survey_files_received_date_val <- if (
+        isTruthy(record$survey_files_received_date)
+      ) {
+        as.Date(record$survey_files_received_date)
       } else {
         NA
       }
@@ -364,12 +372,19 @@ module_edit_surveys_server <- function(id, db_con, db_updated = NULL) {
             value = paid_date_val,
             format = "yyyy-mm-dd"
           ),
-          textAreaInput(
-            inputId = ns("edit_survey_notes"),
-            label = "Survey Notes",
-            value = survey_notes_val,
-            rows = 4
+          dateInput(
+            inputId = ns("edit_survey_files_received_date"),
+            label = "Date Survey Files Received",
+            value = survey_files_received_date_val,
+            format = "yyyy-mm-dd"
           )
+        ),
+        textAreaInput(
+          inputId = ns("edit_survey_notes"),
+          label = "Survey Notes",
+          value = survey_notes_val,
+          rows = 4,
+          width = "100%"
         )
       )
     })
@@ -396,6 +411,10 @@ module_edit_surveys_server <- function(id, db_con, db_updated = NULL) {
           NA_integer_
         ),
         paid_date = valid_or_na(as.Date(input$edit_paid_date), NA_Date_),
+        survey_files_received_date = valid_or_na(
+          as.Date(input$edit_survey_files_received_date),
+          NA_Date_
+        ),
         survey_notes = valid_or_na(input$edit_survey_notes, NA_character_)
       )
 
@@ -444,6 +463,10 @@ module_edit_surveys_server <- function(id, db_con, db_updated = NULL) {
           NA_integer_
         ),
         paid_date = valid_or_na(as.Date(input$edit_paid_date), NA_Date_),
+        survey_files_received_date = valid_or_na(
+          as.Date(input$edit_survey_files_received_date),
+          NA_Date_
+        ),
         survey_notes = valid_or_na(input$edit_survey_notes, NA_character_)
       )
 
@@ -507,6 +530,11 @@ module_edit_surveys_server <- function(id, db_con, db_updated = NULL) {
       updateAutonumericInput(session, "edit_amount_quote", value = NULL)
       updateAutonumericInput(session, "edit_amount_paid", value = NULL)
       updateDateInput(session, "edit_paid_date", value = as.Date(NA))
+      updateDateInput(
+        session,
+        "edit_survey_files_received_date",
+        value = as.Date(NA)
+      )
       updateTextAreaInput(session, "edit_survey_notes", value = "")
     })
   })

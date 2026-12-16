@@ -86,7 +86,7 @@ server <- function(input, output, session) {
       focal_pid_rv <- reactiveVal(NULL)
       prop_spp_rv <- reactiveVal(NULL)
 
-      module_prop_stats_server(
+      module_home_page_stats_server(
         "prop_stats",
         db_con,
         gis_con,
@@ -254,6 +254,12 @@ server <- function(input, output, session) {
         "admin",
         db_con,
         cons_lands_data = cons_lands_data_rv
+      )
+
+      module_utilities_server(
+        "utilities",
+        db_con,
+        db_updated
       )
 
       module_securement_actions_data_validation_server(

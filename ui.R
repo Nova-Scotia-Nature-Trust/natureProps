@@ -12,10 +12,16 @@ app_navbar <- navset_bar(
     title = NULL,
     accordion(
       open = FALSE,
+      multiple = FALSE,
       accordion_panel(
         title = "Property Online Access",
         icon = bs_icon("link-45deg"),
         module_pol_viewer_ui("pol_webpage")
+      ),
+      accordion_panel(
+        title = "Utilities",
+        icon = bs_icon("tools"),
+        module_utilities_ui("utilities")
       ),
       accordion_panel(
         title = "Admin",
@@ -31,7 +37,7 @@ app_navbar <- navset_bar(
       height = "100%",
       nav_panel(
         title = "Overview",
-        module_prop_stats_UI("prop_stats")
+        module_home_page_stats_UI("prop_stats")
       ),
       nav_panel(
         title = "Team Lead Actions",
@@ -202,13 +208,26 @@ app_navbar <- navset_bar(
         module_secured_properties_mapbox_ui("secured_properties_map")
       ),
       nav_panel(
-        title = "ArcGIS Online Map",
+        title = "Ecological Features",
         card(
           full_screen = TRUE,
           card_body(
             tags$iframe(
-              src = "https://nsnt.maps.arcgis.com/apps/instant/basic/index.html?appid=36ea149a7296409583d023812ac482d1",
+              src = "https://nsnt.maps.arcgis.com/apps/instant/basic/index.html?appid=0a76af6cb48c4c20acde19ccf286deed",
               style = "width:100%; height:80vh; border:0;"
+            )
+          )
+        )
+      ),
+      nav_panel(
+        title = "Developments and Environmental Assessments",
+        card(
+          full_screen = TRUE,
+          card_body(
+            tags$iframe(
+              src = "https://arcg.is/1ajP4u1",
+              style = "width:100%; height:80vh; border:0;",
+              allowfullscreen = NA
             )
           )
         )

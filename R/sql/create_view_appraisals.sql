@@ -11,6 +11,7 @@ CREATE VIEW view_appraisals AS
    ROUND(ap.fmv, 2) AS "Fair Market Value (CAD)",
    ROUND(ap.fmv / NULLIF(SUM(pi.area_ha * 2.471), 0), 2) AS "FMV/acre",
    ap.authoritative AS "Authoritative Appraisal",
+   ap.amount_paid AS "Invoice Amount Paid (CAD)",
    ap.appraisal_notes AS "Notes" 
 FROM
    appraisals ap 
@@ -33,6 +34,7 @@ GROUP BY
    ap.fmv,
    ap.authoritative,
    ap.appraisal_notes,
+   ap.amount_paid,
    pr.property_name_public
 ORDER BY
    pr.property_name;
