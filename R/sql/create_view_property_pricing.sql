@@ -5,6 +5,7 @@ SELECT
     pr.property_name AS "Property Name",
     pr.property_name_public AS "Property Name Public",
     STRING_AGG(DISTINCT pa.pid::text, ', ') AS "PIDs",
+    pr.date_closed AS "Date Secured",
     STRING_AGG(pm.aan::text, ', ') AS "AAN",
     fai.internal_value AS "Focus Area",
 
