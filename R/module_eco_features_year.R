@@ -151,38 +151,43 @@ module_eco_features_year_server <- function(
       switch(
         input$feature,
         scc = layout_columns(
-          col_widths = c(12, 12, 12),
-          row_heights = c("auto", "auto", "1fr"),
+          col_widths = c(12, 12),
+          row_heights = c("auto", "1fr"),
           layout_columns(
             fill = FALSE,
             value_box(
               title = "SCC protected across all properties",
               value = textOutput(ns("n_scc_total")),
+              max_height = "100px",
               showcase = bs_icon("shield-check", class = "text-success")
             ),
             value_box(
               title = "SCC recorded on new properties during time period",
               value = textOutput(ns("n_scc_period")),
+              max_height = "100px",
               showcase = bs_icon("clipboard-data", class = "text-success")
             ),
             value_box(
               title = "SCC not previously protected on earlier properties",
               value = textOutput(ns("n_scc_new")),
+              max_height = "100px",
               showcase = bs_icon("calendar-check", class = "text-success")
             )
           ),
-          card(
+          navset_card_tab(
             full_screen = TRUE,
-            fill = FALSE,
-            card_header(
-              "Species recorded for the first time on Nature Trust properties"
+            nav_panel(
+              "New species",
+              p(
+                class = "text-muted small",
+                "Species recorded for the first time on Nature Trust properties."
+              ),
+              tableOutput(ns("new_spp_tbl"))
             ),
-            tableOutput(ns("new_spp_tbl"))
-          ),
-          card(
-            full_screen = TRUE,
-            card_header("Full list of SCC records by property"),
-            DT::dataTableOutput(ns("spp_summary_dt"), height = "100%")
+            nav_panel(
+              "All records by property",
+              DT::dataTableOutput(ns("spp_summary_dt"), height = "100%")
+            )
           )
         ),
         core_habitat = layout_columns(
@@ -191,6 +196,7 @@ module_eco_features_year_server <- function(
           value_box(
             title = "Core habitat protected (acres)",
             value = textOutput(ns("core_habitat_total")),
+            max_height = "100px",
             showcase = bs_icon("layers", class = "text-success")
           ),
           card(
@@ -205,6 +211,7 @@ module_eco_features_year_server <- function(
           value_box(
             title = "Total potential old growth forest protected (acres)",
             value = textOutput(ns("old_growth_total")),
+            max_height = "100px",
             showcase = bs_icon("tree", class = "text-success")
           ),
           card(
