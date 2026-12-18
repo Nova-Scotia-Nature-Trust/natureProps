@@ -44,6 +44,9 @@ summary_tbl <- tibble::tibble(
     "Team Lead",
     "Project Phase",
     "Phase Set",
+    "Securement Probability",
+    "Anticipated Closing Year",
+    "Date Secured",
     "PIDs",
     "Size (acres)",
     "Size (ha)"
@@ -53,6 +56,21 @@ summary_tbl <- tibble::tibble(
     ifelse(is.na(info$team_lead), "\u2014", info$team_lead),
     ifelse(is.na(info$phase), "\u2014", info$phase),
     phase_followup,
+    ifelse(
+      is.na(info$securement_probability),
+      "\u2014",
+      as.character(info$securement_probability)
+    ),
+    ifelse(
+      is.na(info$anticipated_closing_year),
+      "\u2014",
+      as.character(info$anticipated_closing_year)
+    ),
+    ifelse(
+      is.na(info$date_closed),
+      "\u2014",
+      format(as.Date(info$date_closed), "%B %d, %Y")
+    ),
     ifelse(record$pids == "", "\u2014", record$pids),
     ifelse(
       is.na(record$size_acres) || record$size_acres == 0,
