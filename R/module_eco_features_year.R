@@ -103,9 +103,6 @@ module_eco_features_year_server <- function(
     }) |>
       bindCache("spp_list")
 
-    nt_spp_obs <- reactive(read_nsnt_observations()) |>
-      bindCache("nt_spp_obs")
-
     ## Reactive :: Results (all features for the selected period) ----
     results <- reactive({
       req(input$time_period)
@@ -116,7 +113,6 @@ module_eco_features_year_server <- function(
           period_start,
           props_raw(),
           spp_list(),
-          nt_spp_obs(),
           gis_con
         )
       })

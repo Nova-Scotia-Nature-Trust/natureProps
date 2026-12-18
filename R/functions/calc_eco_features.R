@@ -45,47 +45,21 @@ join_scc_attributes <- function(x, spp_list) {
     )
 }
 
-# NSNT observation points ----
-read_nsnt_observations <- function(
-  path = "inputs/Species Observations Point.shp"
-) {
-  st_read(path, quiet = TRUE) |>
-    janitor::clean_names() |>
-    st_zm() |>
-    select(work_name) |>
-    # Remove FECs (e.g. "AB1234")
-    filter(!str_detect(work_name, "^[A-Z]{2,3}\\d")) |>
-    mutate(
-      # Scientific name is the last bracketed term
-      sciname = str_trim(str_extract(
-        work_name,
-        "\\(([^()]*)\\)\\s*$",
-        group = 1
-      ))
-    ) |>
-    filter(!is.na(sciname)) |>
-    distinct(sciname, work_name, geometry, .keep_all = TRUE)
-}
-
 # Species records ----
-query_nsnt_records <- function(pids, gis_con, nt_spp_obs, spp_list, ob_year) {
-  parcels_sf <- st_read(
-    dsn = gis_con,
-    query = glue_sql(
-      "SELECT pid, geom FROM parcels WHERE pid IN ({pids*})",
+query_nsnt_records <- function(pids, gis_con, spp_list, ob_year) {
+  dbGetQuery(
+    gis_con,
+    statement = glue_sql(
+      "SELECT DISTINCT p.pid, o.sciname
+      FROM parcels AS p
+      JOIN nsnt_spp_obs AS o ON ST_Intersects(p.geom, o.geom)
+      WHERE p.pid IN ({pids*})",
       .con = gis_con
-    ),
-    quiet = TRUE
-  )
-
-  parcels_sf |>
-    st_join(nt_spp_obs, join = st_intersects) |>
-    st_drop_geometry() |>
-    filter_out(is.na(sciname)) |>
-    select(pid, sciname) |>
+    )
+  ) |>
+    as_tibble() |>
     mutate(locuncm = 10, ob_year = ob_year) |>
-    join_scc_attributes(spp_list) |>
-    as_tibble()
+    join_scc_attributes(spp_list)
 }
 
 query_accdc_records <- function(pids, gis_con, spp_list) {
@@ -117,10 +91,10 @@ query_accdc_records <- function(pids, gis_con, spp_list) {
 }
 
 # ACCDC + NSNT records combined for a set of PIDs
-query_scc_records <- function(pids, gis_con, spp_list, nt_spp_obs, ob_year) {
+query_scc_records <- function(pids, gis_con, spp_list, ob_year) {
   bind_rows(
     query_accdc_records(pids, gis_con, spp_list),
-    query_nsnt_records(pids, gis_con, nt_spp_obs, spp_list, ob_year)
+    query_nsnt_records(pids, gis_con, spp_list, ob_year)
   ) |>
     filter_out(is.na(s_rank)) |>
     mutate(across(c(sara_status, provincial_status), ~ na_if(., "NA")))
@@ -202,7 +176,6 @@ calc_eco_features <- function(
   period_start,
   props_raw,
   spp_list,
-  nt_spp_obs,
   gis_con
 ) {
   # Property sets (non-conservation lands removed)
@@ -231,7 +204,6 @@ calc_eco_features <- function(
     unique(cons_props$pid),
     gis_con,
     spp_list,
-    nt_spp_obs,
     ob_year
   )
   scc_new <- scc_all |>
