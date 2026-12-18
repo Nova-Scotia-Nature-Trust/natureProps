@@ -54,6 +54,11 @@ module_assign_securement_values_ui <- function(id) {
                 label = "Assign Public Property Name",
                 value = ""
               ),
+              checkboxInput(
+                inputId = ns("af_transaction"),
+                label = "AF Transaction",
+                value = FALSE
+              ),
               actionButton(
                 inputId = ns("setup_template"),
                 label = "Setup Securement Action Template",
@@ -752,12 +757,36 @@ module_assign_securement_values_server <- function(id, db_con, db_updated) {
       req(input$property_iat)
       req(iv_template$is_valid())
 
-      action_type_ids <- dbGetQuery(db_con, "SELECT id FROM action_item_type")
+      action_type_ids <- dbGetQuery(
+        db_con,
+        "SELECT id, type_value FROM action_item_type"
+      )
 
       action_structure <- expand.grid(
         action_item_type_id = action_type_ids$id,
         property_id = input$property_iat
       )
+
+      # If not an AF transaction, set AF action item statuses to "Not Required"
+      if (!isTRUE(input$af_transaction)) {
+        not_required_id <- dbGetQuery(
+          db_con,
+          "SELECT id FROM action_item_status WHERE status_value = 'Not Required'"
+        )$id
+
+        # AF types start with "AF " (e.g., "AF Phase 1")
+        af_type_ids <- action_type_ids |>
+          filter(str_detect(type_value, "^AF "))
+
+        action_structure <- action_structure |>
+          mutate(
+            action_item_status_id = if_else(
+              action_item_type_id %in% af_type_ids$id,
+              not_required_id[1],
+              NA_integer_
+            )
+          )
+      }
 
       append_db_data(
         "securement_action_items",
@@ -783,6 +812,8 @@ module_assign_securement_values_server <- function(id, db_con, db_updated) {
         inputId = "public_name",
         value = ""
       )
+
+      updateCheckboxInput(session, "af_transaction", value = FALSE)
 
       shinyalert(
         title = "Success",

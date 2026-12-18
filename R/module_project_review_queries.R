@@ -307,7 +307,8 @@ module_project_review_queries_server <- function(
             SELECT
               pa.property_id,
               ROUND(SUM(COALESCE(pa.size_confirmed_acres, pi.area_ha * 2.471)), 2) AS acres,
-              ROUND(SUM(COALESCE(pa.size_confirmed_ha, pi.area_ha)), 2) AS hectares
+              ROUND(SUM(COALESCE(pa.size_confirmed_ha, pi.area_ha)), 2) AS hectares,
+              STRING_AGG(DISTINCT pa.pid::text, ', ' ORDER BY pa.pid::text) AS pids
             FROM parcels pa
             LEFT JOIN parcel_info pi ON pa.id = pi.parcel_id
             GROUP BY pa.property_id
@@ -341,6 +342,7 @@ module_project_review_queries_server <- function(
           )
           SELECT
             p.property_name AS \"Property Name\",
+            ps.pids AS \"PIDs\",
             ph.phase_value AS \"Phase\",
             p.phase_id_description AS \"Phase Description\",
             COALESCE(fa.internal_value, 'Unassigned') AS \"Focus Area\",

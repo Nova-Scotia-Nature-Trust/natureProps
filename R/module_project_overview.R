@@ -803,7 +803,8 @@ module_project_overview_server <- function(id, db_con, db_updated = NULL) {
                r.ranking_value as project_feasibility_ranking,
                p.project_feasibility_ranking_reason,
                sp.probability_value as securement_probability,
-               p.anticipated_closing_year
+               p.anticipated_closing_year,
+               p.date_closed
         FROM properties p
         LEFT JOIN team_lead tl ON p.team_lead_id = tl.id 
         LEFT JOIN phase ph ON p.phase_id = ph.id
@@ -1137,6 +1138,12 @@ module_project_overview_server <- function(id, db_con, db_updated = NULL) {
             "Anticipated Closing Year",
             info$anticipated_closing_year,
             "calendar-range",
+            "primary"
+          ),
+          info_value_box(
+            "Date Secured",
+            format(as.Date(info$date_closed), "%B %d, %Y"),
+            "calendar2-check",
             "primary"
           )
         ),

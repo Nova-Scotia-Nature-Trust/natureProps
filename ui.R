@@ -251,6 +251,10 @@ app_navbar <- navset_bar(
         module_eco_highlights_ui("ecological_highlights")
       ),
       nav_panel(
+        title = "Ecological Features by Year",
+        module_eco_features_year_ui("eco_features_year")
+      ),
+      nav_panel(
         title = "Species Property Lookup",
         module_species_properties_ui("species_properties")
       ),

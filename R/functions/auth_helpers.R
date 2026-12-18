@@ -6,7 +6,8 @@ get_users_from_db <- function(con) {
     SELECT
         username AS user,
         password_hash AS password,
-        name
+        name,
+        role
     FROM public.users
     WHERE is_active
     "

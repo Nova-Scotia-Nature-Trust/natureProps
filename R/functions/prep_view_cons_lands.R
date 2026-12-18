@@ -22,11 +22,11 @@ prep_view_cons_lands <- function(cons_lands, table_type) {
     "Size (Hectares)",
     "Coastal Island",
     "Coastal Island ID",
-    "Coastline Length",
+    "Coastline Length (m)",
     "Freshwater Island",
-    "Shoreline Length",
-    "Old Growth Forest Area",
-    "Karst Forest Area",
+    "Shoreline Length (m)",
+    "Old Growth Forest Area (ha)",
+    "Karst Forest Area (ha)",
     "Waterbird Colony ID"
   )
 
@@ -52,15 +52,15 @@ prep_view_cons_lands <- function(cons_lands, table_type) {
           unique(na.omit(`Coastal Island ID`)),
           collapse = ", "
         ),
-        `Coastline Length` = sum(`Coastline Length`, na.rm = TRUE),
+        `Coastline Length (m)` = sum(`Coastline Length (m)`, na.rm = TRUE),
         `Freshwater Island` = any(`Freshwater Island`, na.rm = TRUE),
-        `Shoreline Length` = sum(`Shoreline Length`, na.rm = TRUE),
-        `Old Growth Forest Area` = sum(
-          `Old Growth Forest Area`,
+        `Shoreline Length (m)` = sum(`Shoreline Length (m)`, na.rm = TRUE),
+        `Old Growth Forest Area (ha)` = sum(
+          `Old Growth Forest Area (ha)`,
           na.rm = TRUE
         ),
-        `Karst Forest Area` = sum(
-          `Karst Forest Area`,
+        `Karst Forest Area (ha)` = sum(
+          `Karst Forest Area (ha)`,
           na.rm = TRUE
         ),
         `Waterbird Colony ID` = paste(
@@ -92,10 +92,10 @@ prep_view_cons_lands <- function(cons_lands, table_type) {
           c(
             `Size (Acres)`,
             `Size (Hectares)`,
-            `Coastline Length`,
-            `Shoreline Length`,
-            `Old Growth Forest Area`,
-            `Karst Forest Area`
+            `Coastline Length (m)`,
+            `Shoreline Length (m)`,
+            `Old Growth Forest Area (ha)`,
+            `Karst Forest Area (ha)`
           ),
           ~ round(.x, 2)
         )

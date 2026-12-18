@@ -273,6 +273,21 @@ module_edit_funding_server <- function(id, db_con, db_updated = NULL) {
         where_cols = "id"
       )
 
+      # Create placeholder llt_projects record if funding secured (details added later in edit_llt_projects)
+      if (isTRUE(property_update$llt_funding_secured)) {
+        dbExecute(
+          db_con,
+          glue_sql(
+            "INSERT INTO llt_projects (property_id, funding_value, stewardship_plan_complete)
+             SELECT {property_id}, 0, FALSE
+             WHERE NOT EXISTS (
+               SELECT 1 FROM llt_projects WHERE property_id = {property_id}
+             )",
+            .con = db_con
+          )
+        )
+      }
+
       # --- Replace federal fund associations ---
       selected_funds <- if (!is.null(input$edit_fund_federal_ids)) {
         as.integer(input$edit_fund_federal_ids)

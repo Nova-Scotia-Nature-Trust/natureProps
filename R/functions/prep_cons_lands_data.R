@@ -14,10 +14,10 @@ prep_cons_lands_data <- function(gis_con, db_con) {
   cons_lands <- cons_lands |>
     left_join(metrics, join_by(PID == pid)) |>
     rename(
-      "Shoreline Length" = shoreline_length,
-      "Coastline Length" = coastline_length,
-      "Old Growth Forest Area" = old_growth_forest_area,
-      "Karst Forest Area" = karst_forest_area,
+      "Shoreline Length (m)" = shoreline_length,
+      "Coastline Length (m)" = coastline_length,
+      "Old Growth Forest Area (ha)" = old_growth_forest_area,
+      "Karst Forest Area (ha)" = karst_forest_area,
       "Waterbird Colony ID" = waterbird_colony_id,
       "Freshwater Island" = freshwater_island,
       "Coastal Island" = coastal_island,
