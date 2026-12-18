@@ -93,7 +93,23 @@ module_home_page_stats_UI <- function(id) {
         height = "auto",
         full_screen = TRUE,
         card_body(
-          mapboxglOutput(ns("closing_year_map"), height = "400px")
+          div(
+            class = "html-fill-container html-fill-item",
+            style = "position: relative; width: 100%; min-height: 400px;",
+            mapboxglOutput(
+              ns("closing_year_map"),
+              width = "100%",
+              height = "400px"
+            ),
+            # info button overlaid on the top-left of the map
+            actionButton(
+              ns("prob_info"),
+              label = "Securement Probability Explained",
+              icon = icon("circle-info"),
+              class = "btn-light btn-sm shadow-sm",
+              style = "position: absolute; top: 10px; left: 10px; z-index: 5; color: #383737;"
+            )
+          )
         )
       )
     )
@@ -538,6 +554,19 @@ module_home_page_stats_server <- function(
             "</div>"
           )
         )
+    })
+
+    observeEvent(input$prob_info, {
+      showModal(
+        modalDialog(
+          title = span(
+            "Securement Probability Explained"
+          ),
+          includeMarkdown("popups/probability_securement_desc.md"),
+          easyClose = TRUE,
+          footer = modalButton("Close")
+        )
+      )
     })
 
     output$closing_year_map <- renderMapboxgl({
