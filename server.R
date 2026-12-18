@@ -179,6 +179,13 @@ server <- function(input, output, session) {
 
       module_eco_highlights_server("ecological_highlights", db_con, db_updated)
 
+      module_eco_features_year_server(
+        "eco_features_year",
+        db_con,
+        gis_con,
+        db_updated
+      )
+
       module_team_lead_info_server("team_lead_info", db_con, db_updated)
 
       module_team_lead_actions_server("team_lead_actions", db_con, db_updated)
