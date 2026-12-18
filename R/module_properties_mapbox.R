@@ -459,7 +459,7 @@ module_property_mapbox_server <- function(
           geom = st_union(geom),
           .groups = "drop"
         ) |>
-        st_centroid()
+        st_centroid(., of_largest_polygon = TRUE)
 
       centroids |>
         mutate(
