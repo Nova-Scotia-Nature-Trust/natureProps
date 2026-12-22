@@ -40,6 +40,7 @@ module_admin_server <- function(
       cons_lands_attribs <- prep_view_cons_lands(cons_lands_data(), "spatial")
 
       custom_easements <- st_read(gis_con_16, "nsnt_easement_boundaries")
+      wsp_surveys <- st_read(gis_con_16, "nsnt_wsp_survey_boundaries")
 
       cons_lands_spatial <- st_read(
         gis_con_16,
@@ -51,7 +52,9 @@ module_admin_server <- function(
         group_by(pid) |>
         summarise() |>
         filter(!pid %in% custom_easements$pid) |>
+        filter(!pid %in% wsp_surveys$pid) |>
         bind_rows(custom_easements |> select(pid)) |>
+        bind_rows(wsp_surveys |> select(pid)) |>
         left_join(cons_lands_attribs, join_by(pid)) |>
         relocate(pid, .after = property_name_public) |>
         relocate(geom, .after = everything())

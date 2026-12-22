@@ -141,7 +141,11 @@ prep_view_cons_lands <- function(cons_lands, table_type) {
         date_closed_fiscal = fiscal_year_closed,
         notes_sensitivity = sensitivity_notes,
         size_confirmed_ha = size_hectares,
-        size_confirmed_acres = size_acres
+        size_confirmed_acres = size_acres,
+        coastline_length = coastline_length_m,
+        shoreline_length = shoreline_length_m,
+        old_growth_forest_area = old_growth_forest_area_ha,
+        karst_forest_area = karst_forest_area_ha
       ) |>
       select(all_of(spatial_cols))
   }
